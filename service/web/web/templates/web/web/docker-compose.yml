@@ -1,0 +1,15 @@
+services:
+  gateway:
+    build: ./service
+    platform: linux/amd64
+    ports: ["127.0.0.1:81:81"]
+    volumes: ["studydata:/data"]
+  web:
+    build: ./web
+    ports: ["127.0.0.1:5000:5000"]
+    environment:
+      MCP_URL: http://gateway:81/mcp
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    depends_on: [gateway]
+volumes:
+  studydata:
