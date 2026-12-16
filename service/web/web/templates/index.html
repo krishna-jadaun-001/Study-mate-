@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudyMate AI</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px system-ui,sans-serif;max-width:640px;margin:auto;padding:16px}
+#log p{white-space:pre-wrap;padding:10px 14px;border:1px solid #8884;border-radius:10px}
+form{display:flex;gap:8px}input{flex:1;padding:10px}button{padding:10px 18px}
+small{display:block;opacity:.6}
+</style>
+<h1>StudyMate AI</h1>
+<p>Try: “Add DBMS assignment due Friday” or “Plan OS revision: paging, deadlocks, scheduling. Exam on 5 January.”</p>
+<div id="log"></div>
+<form id="f"><input id="q" placeholder="What do you need done?" required><button>Send</button></form>
+<script>
+function add(text, note){
+  const p=document.createElement('p'); p.textContent=text;
+  if(note){const s=document.createElement('small'); s.textContent=note; p.append(s);}
+  log.append(p); return p;
+}
+f.onsubmit=async e=>{
+  e.preventDefault(); const message=q.value; q.value=''; add('You: '+message);
+  const wait=add('Thinking…');
+  try{
+    const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+    const d=await r.json();
+    add(d.reply, d.tools.length?'MCP tools used: '+d.tools.join(', '):'');
+  }catch{add('Could not reach the server.');}
+  wait.remove();
+};
+  </script>
